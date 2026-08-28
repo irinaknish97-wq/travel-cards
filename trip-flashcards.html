@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mystery Trips — Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600&family=Georgia&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2f2c1e;
+    --paper:#faf8f0;
+    --accent:#79743E;
+    --accent-dark:#5c5830;
+    --accent-soft:#e4e0c7;
+    --line:#d8d2b6;
+    --cream:#fffdf7;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:Georgia, 'Iowan Old Style', serif;
+    color:var(--ink);
+    margin:0;
+    padding:0 0 70px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(121,116,62,0.10) 1px, transparent 1px) 0 0/22px 22px,
+      var(--paper);
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:0 22px;}
+  .banner{
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:#fff;
+    padding:38px 22px 46px;
+    margin-bottom:-28px;
+  }
+  .banner-inner{max-width:960px; margin:0 auto; display:flex; align-items:center; gap:18px;}
+  .banner-icon{
+    width:52px; height:52px; flex:0 0 auto;
+    background:rgba(255,255,255,0.16);
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .banner-icon svg{width:28px; height:28px; stroke:#fff;}
+  h1{font-family:'Poppins', sans-serif; font-weight:600; font-size:1.75rem; margin:0; letter-spacing:0.2px;}
+  .banner p{margin:4px 0 0; font-family:'Poppins', sans-serif; font-weight:500; font-size:0.92rem; opacity:0.88;}
+  .instructions{
+    position:relative;
+    background:var(--cream);
+    border:1px solid var(--line);
+    border-left:5px solid var(--accent);
+    border-radius:10px;
+    padding:14px 18px;
+    font-size:0.95rem;
+    margin:0 0 30px;
+    box-shadow:0 6px 18px rgba(90,86,50,0.08);
+  }
+  .grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:24px;}
+  .card-slot{perspective:1400px; height:460px;}
+  .card{
+    position:relative; width:100%; height:100%;
+    transition:transform 0.55s cubic-bezier(.4,.2,.2,1);
+    transform-style:preserve-3d;
+    cursor:pointer;
+  }
+  .card-slot:hover .card:not(.flipped){transform:translateY(-4px) rotateY(0deg);}
+  .card.flipped{transform:rotateY(180deg);}
+  .face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:16px;
+    padding:18px 20px 16px;
+    overflow-y:auto;
+    box-shadow:0 10px 26px rgba(90,86,50,0.14), 0 2px 6px rgba(90,86,50,0.08);
+  }
+  .face.front{background:var(--cream); border:1px solid var(--line);}
+  .face.back{
+    transform:rotateY(180deg);
+    background:linear-gradient(160deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:#fdfbf3;
+    border:1px solid var(--accent-dark);
+  }
+  .card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+  .badge{font-family:'Poppins', sans-serif; font-weight:600; font-size:0.95rem; letter-spacing:0.3px;}
+  .face.front .badge{background:var(--accent-soft); color:var(--accent-dark); padding:5px 12px; border-radius:20px;}
+  .face.back .badge{background:rgba(255,255,255,0.18); color:#fff; padding:5px 12px; border-radius:20px;}
+  .spy-icon{font-size:18px; line-height:1;}
+  .row{display:flex; gap:10px; align-items:flex-start; margin-bottom:7px; font-size:0.88rem; line-height:1.4;}
+  .row .icon{font-size:16px; line-height:1.3; flex:0 0 auto;}
+  .row .txt b{display:block; font-family:'Poppins', sans-serif; font-weight:600; font-size:0.74rem; text-transform:uppercase; letter-spacing:0.4px; margin-bottom:1px;}
+  .face.front .row .txt b{color:var(--accent-dark);}
+  .face.back .row .txt b{color:#f1ecd8;}
+  .story{
+    font-family:Georgia, 'Iowan Old Style', serif;
+    font-style:italic;
+    font-size:0.88rem;
+    line-height:1.55;
+    background:rgba(255,255,255,0.12);
+    border-radius:10px;
+    padding:10px 12px;
+    margin-bottom:12px;
+  }
+  .divider{
+    font-family:'Poppins', sans-serif;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    opacity:0.7;
+    margin:0 0 8px;
+  }
+  .tap-hint{position:absolute; bottom:10px; right:14px; font-family:'Poppins', sans-serif; font-size:0.68rem; font-style:italic; opacity:0.6;}
+  .controls{text-align:center; margin-top:30px;}
+  button{
+    font-family:'Poppins', sans-serif; font-weight:500;
+    background:var(--accent); color:#fff; border:none;
+    padding:11px 22px; border-radius:24px; cursor:pointer; font-size:0.9rem;
+    margin:0 6px;
+    box-shadow:0 4px 12px rgba(90,86,50,0.25);
+    transition:transform 0.15s, background 0.15s;
+  }
+  button:hover{background:var(--accent-dark); transform:translateY(-1px);}
+  button:active{transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div class="banner-inner">
+    <div class="banner-icon">
+      <span style="font-size:26px;">🕵️</span>
+    </div>
+    <div>
+      <h1>Mystery trips</h1>
+      <p>Six travellers. Six stories. Upgrade the language on each one.</p>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="instructions">
+    Read the story on the front of each card. Try to say the same thing using stronger, more precise language — combine an intensifier with an adjective for each line. Then click the card to check your ideas on the back.
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="controls">
+    <button onclick="flipAll(true)">Flip all</button>
+    <button onclick="flipAll(false)">Flip all back</button>
+  </div>
+</div>
+
+<script>
+const icons = {
+  Weather: '☁️',
+  Hotel: '🏨',
+  People: '🧑\u200d🤝\u200d🧑',
+  City: '🏙️',
+  Food: '🍽️',
+  Money: '💰'
+};
+function icon(cat){
+  return `<span class="icon">${icons[cat]}</span>`;
+}
+
+const trips = [
+  {
+    id:"A",
+    front:[
+      ["Weather","very cold"],
+      ["Hotel","simple, with very few facilities"],
+      ["People","not very talkative"],
+      ["City","full of tourists, almost impossible to walk around"],
+      ["Food","traditional and very local"],
+      ["Money","much more expensive than it should be"]
+    ],
+    back:[
+      ["Weather","absolutely freezing"],
+      ["Hotel","pretty basic"],
+      ["People","quite reserved"],
+      ["City","way too crowded, not that easy to get around"],
+      ["Food","really authentic"],
+      ["Money","really overpriced"]
+    ],
+    story:"The weather was absolutely freezing the whole time. Our hotel was pretty basic and the locals were quite reserved. The city was way too crowded and not that easy to get around, but the food was really authentic. Everything, though, felt really overpriced."
+  },
+  {
+    id:"B",
+    front:[
+      ["Weather","the sun was shining brightly all day"],
+      ["Hotel","new, elegant and expensive-looking"],
+      ["People","always happy to help"],
+      ["City","full of old buildings and monuments"],
+      ["Food","so good that you couldn't stop eating"],
+      ["Money","expensive, but nice"]
+    ],
+    back:[
+      ["Weather","absolutely sunny"],
+      ["Hotel","super luxurious and really modern"],
+      ["People","extremely helpful"],
+      ["City","really historic"],
+      ["Food","absolutely delicious"],
+      ["Money","pretty good value for money"]
+    ],
+    story:"It was absolutely sunny every single day. We stayed in a hotel that was super luxurious and really modern, and the people were extremely helpful the whole trip. The city was really historic and the food was absolutely delicious. It wasn't cheap, but it was pretty good value for money."
+  },
+  {
+    id:"C",
+    front:[
+      ["Weather","pleasantly warm, but not really hot"],
+      ["Hotel","comfortable enough, but nothing special"],
+      ["People","not really happy to help"],
+      ["City","almost no tourists"],
+      ["Food","fine"],
+      ["Money","a little more expensive than expected"]
+    ],
+    back:[
+      ["Weather","quite warm, not really hot"],
+      ["Hotel","more or less comfortable"],
+      ["People","not that helpful"],
+      ["City","pretty quiet"],
+      ["Food","pretty fine"],
+      ["Money","a bit overpriced"]
+    ],
+    story:"The weather was quite warm, not really hot. Our hotel was more or less comfortable, though the staff were honestly not that helpful. The city was pretty quiet, with almost no tourists, and the food was pretty fine. Overall, it was just a bit overpriced."
+  },
+  {
+    id:"D",
+    front:[
+      ["Weather","sunny one minute, cloudy and windy the next"],
+      ["Hotel","small but warm and pleasant"],
+      ["People","not nice at all"],
+      ["City","with lots of traffic, people and noise"],
+      ["Food","not local"],
+      ["Money","too expensive"]
+    ],
+    back:[
+      ["Weather","really changeable"],
+      ["Hotel","really cosy"],
+      ["People","so rude"],
+      ["City","super busy and really noisy"],
+      ["Food","not that authentic"],
+      ["Money","way too overpriced"]
+    ],
+    story:"The weather was really changeable — sunny one minute, windy the next. At least the hotel was really cosy, but the locals were so rude. The city felt super busy and really noisy, the food was not that authentic, and everything ended up way too overpriced."
+  },
+  {
+    id:"E",
+    front:[
+      ["Weather","grey, with lots of clouds"],
+      ["Hotel","old, in poor condition"],
+      ["People","relaxed and easy to talk to"],
+      ["City","with rubbish everywhere"],
+      ["Food","not good"],
+      ["Money","not good at all for what you got"]
+    ],
+    back:[
+      ["Weather","really cloudy"],
+      ["Hotel","pretty run-down"],
+      ["People","really easy-going"],
+      ["City","extremely dirty"],
+      ["Food","pretty disappointing"],
+      ["Money","really overpriced"]
+    ],
+    story:"It was really cloudy for most of the trip. The hotel was pretty run-down, though the people were really easy-going. Sadly, the city was extremely dirty, the food was pretty disappointing, and the whole thing was really overpriced for what we got."
+  },
+  {
+    id:"F",
+    front:[
+      ["Weather","not cold, not hot"],
+      ["Hotel","more or less okay"],
+      ["People","friendly but don't talk much"],
+      ["City","new, full of things happening"],
+      ["Food","pretty good, but not amazing"],
+      ["Money","fine for what you get"]
+    ],
+    back:[
+      ["Weather","kind of warm"],
+      ["Hotel","more or less comfortable"],
+      ["People","pretty reserved"],
+      ["City","really modern and pretty busy"],
+      ["Food","pretty fine"],
+      ["Money","pretty good value for money"]
+    ],
+    story:"The weather was kind of warm — not too hot, not too cold. Our hotel was more or less comfortable, and the people were pretty reserved, but friendly. The city was really modern and pretty busy, the food was pretty fine, and overall it was pretty good value for money."
+  }
+];
+
+function renderRows(rows){
+  return rows.map(r => `<div class="row">${icon(r[0])}<div class="txt"><b>${r[0]}</b>${r[1]}</div></div>`).join('');
+}
+
+const spyIcon = '<span class="spy-icon">🕵️</span>';
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = trips.map((t,i) => `
+    <div class="card-slot">
+      <div class="card" id="card${i}" onclick="flipCard(${i})">
+        <div class="face front">
+          <div class="card-top"><span class="badge">Trip ${t.id}</span>${spyIcon}</div>
+          ${renderRows(t.front)}
+          <div class="tap-hint">tap to flip</div>
+        </div>
+        <div class="face back">
+          <div class="card-top"><span class="badge">Trip ${t.id}</span>${spyIcon}</div>
+          <div class="story">${t.story}</div>
+          <div class="divider">Target language</div>
+          ${renderRows(t.back)}
+          <div class="tap-hint">tap to flip back</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+renderGrid();
+
+function flipCard(i){
+  document.getElementById('card'+i).classList.toggle('flipped');
+}
+function flipAll(state){
+  trips.forEach((t,i)=>{
+    const el = document.getElementById('card'+i);
+    if(state) el.classList.add('flipped'); else el.classList.remove('flipped');
+  });
+}
+</script>
+
+</body>
+</html>
